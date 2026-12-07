@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="指板地图：直接选择音阶与调式查看吉他指板上的音阶与和弦位置，支持音名、唱名、音级切换。">
+  <meta name="theme-color" content="#0b0d11">
+  <title>指板地图 · 吉他音阶与和弦记忆工作台</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-a" aria-hidden="true"></div>
+  <div class="ambient ambient-b" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="指板地图首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 44 44" fill="none">
+            <rect x="4" y="7" width="36" height="30" rx="8" stroke="currentColor" stroke-width="1.5" opacity=".45"/>
+            <path d="M12 10v24M20 10v24M28 10v24M36 10v24" stroke="currentColor" stroke-width="1" opacity=".38"/>
+            <circle cx="16" cy="17" r="3" fill="currentColor"/>
+            <circle cx="24" cy="27" r="3" fill="currentColor" opacity=".75"/>
+            <circle cx="32" cy="17" r="3" fill="currentColor" opacity=".45"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>指板地图</strong>
+          <small>FRETBOARD ATLAS</small>
+        </span>
+      </a>
+
+      <div class="top-actions">
+        <span class="keyboard-hint">切换标签 <kbd>N</kbd></span>
+        <label class="volume-control" for="volumeRange" title="调节试听音量">
+          <span class="volume-label">音量</span>
+          <input type="range" id="volumeRange" min="0" max="100" step="1" value="80" aria-label="试听音量">
+          <span class="volume-value" id="volumeValue">80</span>
+        </label>
+        <div class="segmented" id="labelMode" role="group" aria-label="指板标签显示方式">
+          <button type="button" class="active" data-label-mode="name" aria-pressed="true">音名</button>
+          <button type="button" data-label-mode="solfege" aria-pressed="false">唱名</button>
+          <button type="button" data-label-mode="degree" aria-pressed="false">音级</button>
+        </div>
+        <button type="button" class="round-btn" id="helpBtn" aria-label="打开使用说明">?</button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-main">
+          <p class="eyebrow"><span class="eyebrow-dot"></span>GUITAR FRETBOARD ATLAS</p>
+          <h1>把音阶与和弦，<br><span>钉在指板上。</span></h1>
+        </div>
+        <p class="hero-copy">
+          选择音阶与主音 → 看指板。音名、唱名、音级一键切换；
+          每个和弦都带组成音、音级公式与可移动指型。
+        </p>
+      </section>
+
+      <section class="panel setup-panel">
+        <div class="setup-row root-row">
+          <div class="field-label">
+            <span class="step">01</span>
+            <div>
+              <h2>主音</h2>
+              <p>KEY / ROOT</p>
+            </div>
+          </div>
+          <div class="root-grid" id="rootGrid" role="group" aria-label="选择主音"></div>
+        </div>
+
+        <div class="setup-divider"></div>
+
+        <div class="setup-row scale-row">
+          <div class="field-label">
+            <span class="step">02</span>
+            <div>
+              <h2>选择音阶 / 调式</h2>
+              <p>SCALE / MODE</p>
+            </div>
+          </div>
+          <div class="scale-controls">
+            <div class="select-wrap" id="scaleSelectWrap">
+              <select id="scaleSelect" aria-label="选择音阶或调式"></select>
+            </div>
+            <div class="scale-hint" id="scaleHint"></div>
+          </div>
+          <div class="range-controls">
+            <label class="range-label" for="fretRange">品格范围</label>
+            <div class="select-wrap small">
+              <select id="fretRange" aria-label="选择指板品格范围">
+                <option value="12">0 – 12 品</option>
+                <option value="15" selected>0 – 15 品</option>
+                <option value="22">0 – 22 品</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="panel fretboard-panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <p class="kicker" id="scaleKicker">BLUES · MINOR BLUES</p>
+              <h2 id="scaleTitle">A 小调布鲁斯音阶</h2>
+              <p class="panel-sub" id="scaleMeta"></p>
+            </div>
+            <div class="panel-actions">
+              <div class="segmented view-switch" id="fretViewTabs" role="group" aria-label="指板视图">
+                <button type="button" class="active" data-fret-view="scale" aria-pressed="true">音阶</button>
+                <button type="button" data-fret-view="progression" aria-pressed="false">进行把位</button>
+              </div>
+              <button type="button" class="ghost-btn" id="playScale" aria-pressed="false">
+                <span class="play-icon" aria-hidden="true">▶</span><span class="play-label">试听音阶</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="position-bar" id="positionBar" hidden>
+            <span class="position-title">把位</span>
+            <div class="position-buttons" id="positionButtons" role="group" aria-label="选择和弦把位"></div>
+            <span class="position-summary" id="positionSummary"></span>
+          </div>
+
+          <div class="fretboard-wrap" id="fretboardWrap"></div>
+          <p class="fretboard-scroll-hint">左右滑动指板查看全部品格</p>
+
+          <div class="legend" id="scaleLegend" aria-label="指板图例">
+            <span class="legend-item"><i class="dot root"></i>音阶根音</span>
+            <span class="legend-item"><i class="dot scale"></i>音阶音</span>
+            <span class="legend-item"><i class="dot chord-ring"></i>当前和弦音</span>
+            <span class="legend-item"><i class="dot chord-root"></i>和弦根音</span>
+            <span class="legend-item"><i class="dot outside"></i>仅属和弦</span>
+            <span class="legend-spacer"></span>
+            <span class="fretboard-help">点和弦卡片可切换高亮 · 点击任意音查看详情</span>
+          </div>
+
+          <div class="progression-legend" id="progressionLegend" hidden></div>
+
+          <div class="note-inspector" id="noteInspector" aria-live="polite">
+            <span class="inspector-icon" aria-hidden="true">◎</span>
+            <span class="inspector-text">点击指板上的任意音，查看它的音名、唱名、音级与和弦关系。</span>
+          </div>
+        </div>
+
+        <aside class="panel scale-panel">
+          <div class="side-head">
+            <p class="kicker">SCALE NOTES</p>
+            <h3>音阶结构</h3>
+          </div>
+          <div class="formula-list" id="scaleFormula"></div>
+
+          <div class="side-block">
+            <h4>色彩音 <span>CHARACTER</span></h4>
+            <div class="chips" id="scaleCharacter"></div>
+          </div>
+
+          <p class="side-desc" id="scaleDesc"></p>
+
+          <div class="side-block tip-block">
+            <h4>练习提示 <span>PRACTICE</span></h4>
+            <p id="scaleTip"></p>
+          </div>
+
+          <div class="side-block">
+            <h4>根音锚点 <span>ROOT ANCHORS</span></h4>
+            <p class="anchor-text" id="rootAnchors"></p>
+          </div>
+
+          <p class="fineprint" id="spellingNote"></p>
+        </aside>
+      </section>
+
+      <section class="panel harmony-panel">
+        <div class="section-heading">
+          <div class="heading-left">
+            <span class="step">04</span>
+            <div>
+              <h2>和弦进行与指型</h2>
+              <p>选择和弦，主指板会同步高亮它的组成音。</p>
+            </div>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="ghost-btn" id="playChord" aria-pressed="false">
+              <span class="play-icon" aria-hidden="true">▶</span><span class="play-label">试听和弦</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="progression-tabs" id="progressionTabs" role="tablist" aria-label="选择和弦进行"></div>
+
+        <div class="harmony-grid">
+          <div class="progression-pane">
+            <div class="progression-meta" id="progressionMeta"></div>
+            <div class="chord-grid" id="chordGrid"></div>
+            <p class="harmony-note">提示：点击和弦卡片切换；右侧列出该和弦的组成音与常见把位。</p>
+          </div>
+          <div class="chord-detail" id="chordDetail"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>标准调弦 <span>E A D G B E</span> · 唱名为固定调（C = do）· 指板范围 <span id="footerRange">0–15 品</span></p>
+      <p class="footer-quote">先看见，再听见，最后忘记指板。</p>
+    </footer>
+  </div>
+
+  <dialog class="help-dialog" id="helpDialog">
+    <div class="dialog-head">
+      <div>
+        <p class="kicker">HOW TO USE</p>
+        <h2>把这张地图用起来</h2>
+      </div>
+      <button type="button" class="round-btn close-dialog" id="closeHelp" aria-label="关闭说明">×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="help-grid">
+        <section>
+          <h3>1. 先选音阶，再选主音</h3>
+          <p>音阶下拉框列出全部可用音阶，并在每项后标注常用曲风；主音决定整张地图的调中心。和弦与进行会自动采用该音阶推荐的语汇。</p>
+        </section>
+        <section>
+          <h3>2. 指板标签三种读法</h3>
+          <p><strong>音名</strong>：C D E……绝对音高。<strong>唱名</strong>：固定调 do re mi，C = do。<strong>音级</strong>：1 ♭3 5……音阶内的相对关系。</p>
+        </section>
+        <section>
+          <h3>3. 和弦卡与指型</h3>
+          <p>点击和弦卡，指板上会用青色描边标出该和弦的组成音；右侧小图是可移动指型，转调到当前主音后的实际把位。</p>
+        </section>
+        <section>
+          <h3>4. 记谱会自动选等音</h3>
+          <p>例如 C♯/D♭ 大调优先写成 D♭（5 个降号），小调则优先写成 C♯（更少升降号）。标题下方会注明当前选择。</p>
+        </section>
+        <section>
+          <h3>5. 指板两种视图</h3>
+          <p><strong>音阶</strong>显示整张指板的音阶位置与当前和弦音。<strong>进行把位</strong>会按所选把位，把当前和弦进行里每个不同和弦的指型叠加到指板上：颜色对应和弦，点下方色标可切换当前和弦；切换 0 / 3 / 5 / 7 / 9 / 12 品可查看不同把位。</p>
+        </section>
+        <section>
+          <h3>6. 试听会怎么播放</h3>
+          <p>“试听音阶”从主音上行到高八度，再下行回主音，并在指板上同步高亮当前音；播放中按钮会变成“停止”。和弦按当前把位扫弦，同样可以随时停止。</p>
+        </section>
+        <section>
+          <h3>7. 试听没有声音？</h3>
+          <p>先确认系统音量、浏览器标签页没有静音；顶部“音量”滑杆不要为 0。首次试听必须手动点击按钮，浏览器才允许启动音频。</p>
+        </section>
+      </div>
+      <div class="shortcut-list">
+        <span><kbd>N</kbd> 切换音名 / 唱名 / 音级</span>
+        <span><kbd>Esc</kbd> 关闭本窗口</span>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/theory.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
